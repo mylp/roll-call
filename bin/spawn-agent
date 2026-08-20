@@ -92,8 +92,23 @@ claude_cmd=(claude -n "$NAME"
   --append-system-prompt "$GREETING"
   ${worktree[@]+"${worktree[@]}"})
 
+# If we were invoked from inside a Claude Code session (its Bash tool, say), the
+# new agent would inherit that session's markers, register as its child rather
+# than a peer, and quietly lose transcript saving. Strip them so every agent
+# spawned here is a peer that the others can see and message.
+scrub=(env
+  -u CLAUDECODE
+  -u CLAUDE_CODE_CHILD_SESSION
+  -u CLAUDE_CODE_SESSION_ID
+  -u CLAUDE_CODE_ENTRYPOINT
+  -u CLAUDE_CODE_MESSAGING_SOCKET
+  -u CLAUDE_CODE_MESSAGING_TOKEN
+  -u CLAUDE_CODE_BRIDGE_SESSION_ID
+  -u CLAUDE_PID)
+
 if [[ -n "${KITTY_LISTEN_ON:-}" || -n "${KITTY_WINDOW_ID:-}" ]]; then
-  exec kitty @ launch --type=window --title "$NAME" --cwd current -- "${claude_cmd[@]}"
+  exec kitty @ launch --type=window --title "$NAME" --cwd current -- \
+    "${scrub[@]}" "${claude_cmd[@]}"
 else
-  exec "${claude_cmd[@]}"   # outside kitty: just take over this terminal
+  exec "${scrub[@]}" "${claude_cmd[@]}"   # outside kitty: take over this terminal
 fi
