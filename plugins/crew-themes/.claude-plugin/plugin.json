@@ -1,0 +1,6 @@
+{
+  "name": "crew-themes",
+  "description": "Eight named Claude Code themes — each gives the mascot, branding and prompt border a distinct hue so parallel agents are told apart at a glance.",
+  "version": "0.1.0",
+  "author": { "name": "mylp" }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Nina",
+  "base": "dark",
+  "overrides": {
+    "clawd_body": "rgb(163,124,240)",
+    "claude": "rgb(163,124,240)",
+    "claudeShimmer": "rgb(189,161,244)",
+    "promptBorder": "rgb(108,86,152)",
+    "promptBorderShimmer": "rgb(141,109,205)"
+  }
+}

@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# roll-call — spawn a named, color-coded Claude Code agent into the kitty grid.
+#
+# Usage:
+#   spawn-agent            # next free crew member
+#   spawn-agent dave       # a specific one (prefix match: `spawn-agent d`)
+#   spawn-agent --list     # who's free, who's on duty
+set -euo pipefail
+
+# Resolve through symlinks — this script is normally invoked via ~/.local/bin.
+SELF="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+CREW_JSON="${ROLL_CALL_CREW:-$ROOT/crew.json}"
+SESSIONS_DIR="$HOME/.claude/sessions"
+THEME_PREFIX="${ROLL_CALL_THEME_PREFIX:-custom:}"
+
+die() { printf 'roll-call: %s\n' "$1" >&2; exit 1; }
+[[ -f "$CREW_JSON" ]] || die "no crew roster at $CREW_JSON"
+command -v claude >/dev/null || die "claude not found on PATH"
+
+# Resolve which crew member to spawn. Everything happens in one python process:
+# it reads the roster, works out who is already on duty, and prints "Name<TAB>slug".
+# A session counts as on duty only if its pid is still alive — Claude Code leaves
+# stale session files behind after a hard kill.
+resolve() {
+  python3 - "$CREW_JSON" "$SESSIONS_DIR" "${1:-}" "${2:-pick}" <<'PY'
+import json, os, pathlib, sys
+
+crew_path, sessions_dir, want, mode = sys.argv[1], sys.argv[2], sys.argv[3].lower(), sys.argv[4]
+crew = json.loads(pathlib.Path(crew_path).read_text())
+
+taken = set()
+sd = pathlib.Path(sessions_dir)
+if sd.is_dir():
+    for f in sd.glob("*.json"):
+        try:
+            d = json.loads(f.read_text())
+            os.kill(d["pid"], 0)
+            taken.add(d["name"].lower())
+        except Exception:
+            continue
+
+if mode == "list":
+    for c in crew:
+        print("  %-9s %-7s %s" % (c["name"], c["hue"],
+                                  "on duty" if c["slug"] in taken else "available"))
+    sys.exit(0)
+
+if want:
+    hits = [c for c in crew if c["slug"].startswith(want)]
+    if not hits:
+        sys.exit("no crew member matching %r" % want)
+    if len(hits) > 1:
+        sys.exit("ambiguous %r: %s" % (want, ", ".join(c["slug"] for c in hits)))
+    if hits[0]["slug"] in taken:
+        sys.exit("%s is already on duty" % hits[0]["name"])
+    chosen = hits[0]
+else:
+    free = [c for c in crew if c["slug"] not in taken]
+    if not free:
+        sys.exit("the whole crew is already on duty")
+    chosen = free[0]
+
+print("%s\t%s" % (chosen["name"], chosen["slug"]))
+PY
+}
+
+if [[ "${1:-}" == "--list" ]]; then resolve "" list; exit 0; fi
+
+chosen="$(resolve "${1:-}" pick)" || exit 1
+NAME="${chosen%%$'\t'*}"
+SLUG="${chosen##*$'\t'}"
+
+GREETING="You are ${NAME}, one of several named Claude Code agents running side by side \
+in the same terminal grid. Begin your very first reply with exactly: \"${NAME} reporting \
+for duty!\" and nothing before it. Keep that identity for the whole session. Your peers \
+are other agents with their own names — use ListAgents to see who is running and \
+SendMessage to talk to them directly when the user asks you to consult one of them."
+
+# Opt-in: give each agent its own git worktree so parallel agents can't switch
+# branches under each other in a shared checkout. Off by default because creating
+# worktrees behind someone's back is a rude thing for a spawner to do.
+worktree=()
+if [[ -n "${ROLL_CALL_WORKTREE:-}" ]] && git rev-parse --git-dir >/dev/null 2>&1; then
+  worktree=(--worktree "$SLUG")
+fi
+
+# `${arr[@]+...}` guards against bash 3.2 (macOS system bash) treating an empty
+# array expansion as an unbound variable under `set -u`.
+claude_cmd=(claude -n "$NAME"
+  --settings "{\"theme\":\"${THEME_PREFIX}${SLUG}\"}"
+  --append-system-prompt "$GREETING"
+  ${worktree[@]+"${worktree[@]}"})
+
+if [[ -n "${KITTY_LISTEN_ON:-}" || -n "${KITTY_WINDOW_ID:-}" ]]; then
+  exec kitty @ launch --type=window --title "$NAME" --cwd current -- "${claude_cmd[@]}"
+else
+  exec "${claude_cmd[@]}"   # outside kitty: just take over this terminal
+fi

@@ -1,0 +1,11 @@
+{
+  "name": "Gus",
+  "base": "dark",
+  "overrides": {
+    "clawd_body": "rgb(172,204,74)",
+    "claude": "rgb(172,204,74)",
+    "claudeShimmer": "rgb(195,218,125)",
+    "promptBorder": "rgb(113,130,60)",
+    "promptBorderShimmer": "rgb(148,174,69)"
+  }
+}

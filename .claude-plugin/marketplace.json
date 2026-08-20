@@ -1,0 +1,14 @@
+{
+  "name": "roll-call",
+  "description": "Color-coded identities for parallel Claude Code agents",
+  "owner": { "name": "mylp" },
+  "plugins": [
+    {
+      "name": "crew-themes",
+      "source": "./plugins/crew-themes",
+      "description": "Eight named Claude Code themes — each gives the mascot, branding and prompt border a distinct hue so parallel agents are told apart at a glance.",
+      "category": "appearance",
+      "keywords": ["theme", "colors", "multi-agent"]
+    }
+  ]
+}

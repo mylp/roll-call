@@ -1,0 +1,11 @@
+{
+  "name": "Michael",
+  "base": "dark",
+  "overrides": {
+    "clawd_body": "rgb(82,196,126)",
+    "claude": "rgb(82,196,126)",
+    "claudeShimmer": "rgb(130,213,162)",
+    "promptBorder": "rgb(63,126,89)",
+    "promptBorderShimmer": "rgb(74,168,111)"
+  }
+}

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# roll-call — who is on duty right now, across every terminal on this machine.
+set -euo pipefail
+# Resolve through symlinks — this script is normally invoked via ~/.local/bin.
+SELF="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+exec python3 - "${ROLL_CALL_CREW:-$ROOT/crew.json}" "$HOME/.claude/sessions" <<'PY'
+import json, os, pathlib, sys
+
+crew_path, sessions = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+crew = {c["slug"]: c for c in json.loads(crew_path.read_text())}
+
+live = {}
+if sessions.is_dir():
+    for f in sessions.glob("*.json"):
+        try:
+            d = json.loads(f.read_text())
+            os.kill(d["pid"], 0)
+            live[d["name"].lower()] = d
+        except Exception:
+            continue
+
+def swatch(color):
+    r, g, b = (int(n) for n in color[4:-1].split(","))
+    return f"\x1b[38;2;{r};{g};{b}m⬤\x1b[0m"
+
+for slug, c in crew.items():
+    s = live.get(slug)
+    if s:
+        cwd = s.get("cwd", "?").replace(os.path.expanduser("~"), "~")
+        print(f"  {swatch(c['color'])} {c['name']:<9} {s.get('status','?'):<6} {cwd}")
+    else:
+        print(f"  \x1b[2m○ {c['name']:<9} off duty\x1b[0m")
+
+strays = [n for n in live if n not in crew]
+if strays:
+    print("\n  unnamed sessions: " + ", ".join(sorted(strays)))
+PY

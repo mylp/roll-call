@@ -1,0 +1,11 @@
+{
+  "name": "Vera",
+  "base": "dark",
+  "overrides": {
+    "clawd_body": "rgb(240,104,96)",
+    "claude": "rgb(240,104,96)",
+    "claudeShimmer": "rgb(244,146,141)",
+    "promptBorder": "rgb(150,75,73)",
+    "promptBorderShimmer": "rgb(204,92,87)"
+  }
+}

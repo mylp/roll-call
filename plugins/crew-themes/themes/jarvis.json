@@ -1,0 +1,11 @@
+{
+  "name": "Jarvis",
+  "base": "dark",
+  "overrides": {
+    "clawd_body": "rgb(78,200,214)",
+    "claude": "rgb(78,200,214)",
+    "claudeShimmer": "rgb(128,215,225)",
+    "promptBorder": "rgb(61,128,138)",
+    "promptBorderShimmer": "rgb(71,171,183)"
+  }
+}

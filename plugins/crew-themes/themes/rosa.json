@@ -1,0 +1,11 @@
+{
+  "name": "Rosa",
+  "base": "dark",
+  "overrides": {
+    "clawd_body": "rgb(233,112,178)",
+    "claude": "rgb(233,112,178)",
+    "claudeShimmer": "rgb(239,152,200)",
+    "promptBorder": "rgb(146,80,118)",
+    "promptBorderShimmer": "rgb(198,99,154)"
+  }
+}

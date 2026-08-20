@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Jarvis",
+    "slug": "jarvis",
+    "hue": "cyan",
+    "color": "rgb(78,200,214)"
+  },
+  {
+    "name": "Dave",
+    "slug": "dave",
+    "hue": "blue",
+    "color": "rgb(96,150,255)"
+  },
+  {
+    "name": "Michael",
+    "slug": "michael",
+    "hue": "green",
+    "color": "rgb(82,196,126)"
+  },
+  {
+    "name": "Rosa",
+    "slug": "rosa",
+    "hue": "pink",
+    "color": "rgb(233,112,178)"
+  },
+  {
+    "name": "Frank",
+    "slug": "frank",
+    "hue": "amber",
+    "color": "rgb(240,176,64)"
+  },
+  {
+    "name": "Nina",
+    "slug": "nina",
+    "hue": "purple",
+    "color": "rgb(163,124,240)"
+  },
+  {
+    "name": "Vera",
+    "slug": "vera",
+    "hue": "coral",
+    "color": "rgb(240,104,96)"
+  },
+  {
+    "name": "Gus",
+    "slug": "gus",
+    "hue": "lime",
+    "color": "rgb(172,204,74)"
+  }
+]
